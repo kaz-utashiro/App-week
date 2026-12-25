@@ -1,5 +1,5 @@
 package App::week;
-our $VERSION = "1.0701";
+our $VERSION = "1.08";
 
 use v5.24;
 use warnings;
@@ -381,7 +381,7 @@ B<week> [ -MI<module> ] [ option ] [ date ]
 
 =head1 VERSION
 
-Version 1.0701
+Version 1.08
 
 =head1 DESCRIPTION
 

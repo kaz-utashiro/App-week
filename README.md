@@ -43,7 +43,7 @@ Color modules:
 
 # VERSION
 
-Version 1.0701
+Version 1.08
 
 # DESCRIPTION
 

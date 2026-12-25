@@ -2,6 +2,13 @@ Revision history for Perl extension App-week
 
 {{$NEXT}}
 
+1.08 2026-12-25T06:05:06Z
+
+    - Add -Mxmas module with Christmas colors: --xmas, --xmas-rev,
+      --xmas-gold and --xmas-gold-rev
+    - Christmas colors are used automatically on 12/24 and 12/25, over
+      any other color setting.  Use --no-easter-egg to turn this off
+
 1.0701 2026-10-19T16:36:06Z
 
     - Export week() function to make it callable from Command::Run
