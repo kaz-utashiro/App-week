@@ -13,13 +13,14 @@ use Pod::Usage;
 use Data::Dumper;
 use open IO => ':utf8', ':std';
 use Getopt::EX::Colormap;
-use Getopt::EX::Module;
 
 use App::week::Util;
 use App::week::CalYear qw(@calyear);
 
 use Exporter 'import';
 our @EXPORT_OK = qw(week);
+
+use constant COLORMAP_MARK => "\0";
 
 sub week {
     __PACKAGE__->new->run(@_);
@@ -82,7 +83,7 @@ use Getopt::EX::Hashed; {
     has year_on     => ' p =i     ' , min => 0, max => 12;
     has config      => '   =s%    ' , default => {};
     has weeknumber  => ' W :1     ' ;
-    has easter_egg  => '   !      ' , default => 1;
+    has egg         => '   !      ' , default => 1;
     has now         => '   =s     ' ; # for debug
 
     has '+center' => sub {
@@ -173,6 +174,9 @@ sub read_option {
     use Getopt::EX::Long qw(:DEFAULT Configure ExConfigure);
     ExConfigure BASECLASS => [ "App::week", "Getopt::EX", "" ];
     Configure qw(bundling no_getopt_compat no_ignore_case pass_through);
+    # mark the beginning of the command line in the list of colormap
+    my $n = first { $ARGV[$_] !~ /^-M./ } keys @ARGV;
+    splice @ARGV, $n // @ARGV, 0, '--colormap', COLORMAP_MARK;
     $app->getopt || usage;
     return $app;
 }
@@ -190,12 +194,27 @@ sub argv {
 sub deal_option {
     my $app = shift;
 
+    # colors by default, by the crontab, and by the command line
+    my(@default, @given);
+    my $list = \@default;
+    for ($app->colormap->@*) {
+	if ($_ eq COLORMAP_MARK) {
+	    $list = \@given;
+	} else {
+	    push @$list, $_;
+	}
+    }
+    my($flag, @table) = $app->egg && !$app->colordump ? $app->hatch : ();
+    my @colormap = ($flag // '') eq 'force'
+	? (@default, @given, @table)
+	: (@default, @table, @given);
+
     # load --colormap option
     my %colormap = %DEFAULT_COLORMAP;
     $app->COLORMAP = \%colormap;
     $app->CM = Getopt::EX::Colormap
 	->new(HASH => \%colormap)
-	->load_params($app->colormap->@*);
+	->load_params(@colormap);
 
     # --colordump
     if ($app->colordump) {
@@ -204,8 +223,6 @@ sub deal_option {
 	    option => '--colormap');
 	exit;
     }
-
-    $app->hatch if $app->easter_egg;
 
     # -p, -P
     $app->year_on //= $app->mon if $app->mday;
@@ -228,25 +245,50 @@ sub deal_option {
     return $app;
 }
 
-# Time in the format of crontab, module, and option.  The first one
-# which matches the current time is used.
-my @EASTER_EGG = (
-    # min hour mday mon wday
-    [ '* * 24,25 12 *', xmas => '--xmas' ],
+# Time in the format of crontab and color options.  The first one which
+# matches the current time is used, over the colors by default and under
+# those on the command line.  With "force" it is used over all.  This is
+# open to users: see CRONTAB in the manual.
+our @CRONTAB = (
+    # min hour mday mon wday flag
+    [ '* * 24,25 12 * force' => qw(--xmas) ],
     );
 
-# Colors of a special time, over any other color specified.  Not used
-# when a date is given.
+# The flag and the colors for the current time.  Not used when a date is
+# given.
 sub hatch {
     my $app = shift;
     return if $app->ARGV->@*;
-    my $egg = first { cron_match($_->[0], $app->time) } @EASTER_EGG
-	or return;
-    my(undef, $module, $option) = @$egg;
-    my @option = Getopt::EX::Module
-	->new(MODULE => "App::week::$module")
-	->getopt($option);
-    $app->CM->load_params(grep { $_ ne '--cm' } @option);
+    for (@CRONTAB) {
+	my($spec, @option) = @$_;
+	my @field = split ' ', $spec;
+	my $flag = @field == 6 ? pop @field : '';
+	$flag =~ /^(?:force)?$/
+	    or die "$flag: unknown flag, format error in \@CRONTAB\n";
+	return ($flag, color_params(@option))
+	    if cron_match("@field", $app->time);
+    }
+    return;
+}
+
+# Expand color options into the parameters of --colormap.  The options
+# by default are always added around them, and are ignored.
+sub color_params {
+    my @args = ('--begin', @_, '--end');
+    my($on, @params);
+    Getopt::EX::Long::GetOptionsFromArray(
+	\@args,
+	'begin'         => sub { $on = 1 },
+	'end'           => sub { $on = 0 },
+	'colormap|cm=s' => sub { push @params, $_[1] if $on },
+	'config=s%'     => sub {
+	    App::week::CalYear::Configure $_[1] => $_[2] if $on;
+	},
+	'<>'            => sub {
+	    die "$_[0]: Option error in \@CRONTAB\n" if $on;
+	},
+	) or die "Option error in \@CRONTAB\n";
+    @params;
 }
 
 sub prepare {

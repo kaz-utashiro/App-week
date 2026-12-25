@@ -24,7 +24,7 @@ SKIP: {
 	skip "cal command execution error.", 1;
     }
 
-    my @off = qw(--no-easter-egg);
+    my @off = qw(--no-egg);
 
     for my $time ('2026/12/24 00:00', '2026/12/25 23:59') {
 	my @now = ('--now', $time);

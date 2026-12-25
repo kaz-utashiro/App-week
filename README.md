@@ -267,6 +267,51 @@ site.
 
         option default --i18n-v --theme tokyo2020
 
+# CRONTAB
+
+Colors can be changed by the time.  Put the time in the format of
+[crontab(5)](http://man.he.net/man5/crontab) and color options in the table `@App::week::CRONTAB`,
+from Perl code after `__PERL5__` in your `~/.weekrc`.  Next example
+uses different colors by the day of the week.
+
+    option default --i18n-v
+
+    __PERL5__
+    push @App::week::CRONTAB,
+        # min hour mday mon wday
+        [ '* *     * * 1'   => qw(--green) ],
+        [ '* *     * * 3'   => qw(--theme tokyo2020) ],
+        [ '* 18-23 * * 5'   => qw(--cm FRAME=555/113) ],
+        [ '* *     * * 0,6' => qw(--pastel) ],
+        ;
+
+Fields are minute, hour, day of month, month and day of week (0 or 7
+is Sunday).  Each is `*`, a number, a range (`1-5`), any of them with
+a step (`*/2`), or a list of them (`1,3,5`).  Names are not supported.
+Unlike **cron**, both the day of month and the day of week have to
+match: `* * 13 * 5` is Friday the 13th.
+
+- The first entry which matches the current time is used.  The table has
+some entries from the beginning.  Use `unshift` instead of `push` to
+come before them, or assign to the table to replace them.
+- The colors are used over those by default in `~/.weekrc`, and under
+those on the command line.  Put `force` in the sixth field to use them
+over any other colors.
+
+        [ '* * 14 2 * force' => qw(--pastel) ],
+
+- The table is not used when a date is given.
+
+- **--**\[**no-**\]**egg**
+
+    Use the table or not.  Default is true.
+
+- **--now** \[_YYYY_/\]_MM_/_DD_ \[_HH_:_MM_\]
+
+    Run as if it were the time, to test the table.
+
+        week --now '12/24 18:30'
+
 # INSTALL
 
 ## CPANMINUS

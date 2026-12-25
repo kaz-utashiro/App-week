@@ -13,9 +13,6 @@ define 赤 #b3142b
 define 緑 #165b33
 define 金 #cfb077
 
-# Use "expand", not "option", for the parts: the easter egg takes the
-# definition of --xmas directly.
-
 expand --xmas-dow \
 	--cm DOW_SU=DOW_WE=DOW_SA=白/赤 \
 	--cm DOW_MO=DOW_TH=DOW_CW=白/緑 \
