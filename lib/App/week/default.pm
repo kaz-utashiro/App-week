@@ -26,6 +26,10 @@ autoload -Molympic \
 	--gold-frame \
 	--para2020 --para2020-rev
 
+autoload -Mxmas \
+	--xmas --xmas-rev \
+	--xmas-gold --xmas-gold-rev
+
 option --stripe --config stripe=1
 
 option --themecolor::bg \

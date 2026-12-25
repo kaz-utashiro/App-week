@@ -39,6 +39,7 @@ Color modules:
     -Mcolors
     -Mnpb
     -Molympic
+    -Mxmas
 
 # VERSION
 
@@ -238,6 +239,11 @@ appropriate module automatically in the default startup module
         --tokyo2020, --tokyo2020-rev
         --tokyo2020-gold, --tokyo2020-gold-rev
         --para2020, --para2020-rev
+
+- **-Mxmas**
+
+        --xmas, --xmas-rev
+        --xmas-gold, --xmas-gold-rev
 
 - **--theme**
 

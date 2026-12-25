@@ -13,6 +13,7 @@ use Pod::Usage;
 use Data::Dumper;
 use open IO => ':utf8', ':std';
 use Getopt::EX::Colormap;
+use Getopt::EX::Module;
 
 use App::week::Util;
 use App::week::CalYear qw(@calyear);
@@ -80,6 +81,7 @@ use Getopt::EX::Hashed; {
     has year_on     => ' p =i     ' , min => 0, max => 12;
     has config      => '   =s%    ' , default => {};
     has weeknumber  => ' W :1     ' ;
+    has easter_egg  => '   !      ' , default => 1;
 
     has '+center' => sub {
 	$_->after = $_->before = $_[1];
@@ -192,6 +194,8 @@ sub deal_option {
 	exit;
     }
 
+    $app->hatch if $app->easter_egg;
+
     # -p, -P
     $app->year_on //= $app->mon if $app->mday;
     if ($app->year_on_all) {
@@ -211,6 +215,23 @@ sub deal_option {
     $app->years //= 1 if $app->show_year;
 
     return $app;
+}
+
+my %EASTER_EGG = (
+    '12/24' => [ xmas => '--xmas' ],
+    '12/25' => [ xmas => '--xmas' ],
+    );
+
+# Colors of a special day, over any other color specified.
+sub hatch {
+    my $app = shift;
+    $app->mday or return;
+    my $date = sprintf '%d/%d', $app->mon, $app->mday;
+    my($module, $option) = ($EASTER_EGG{$date} // return)->@*;
+    my @option = Getopt::EX::Module
+	->new(MODULE => "App::week::$module")
+	->getopt($option);
+    $app->CM->load_params(grep { $_ ne '--cm' } @option);
 }
 
 sub prepare {
