@@ -2,6 +2,16 @@ Revision history for Perl extension App-week
 
 {{$NEXT}}
 
+1.09 2026-12-25T06:55:54Z
+
+    - Colors can be changed by the time, such as the day of the week,
+      with the table @App::week::CRONTAB in ~/.weekrc.  See CRONTAB in
+      the manual
+    - Add --now option to test the table
+    - Rename --easter-egg to --egg
+    - Christmas colors are not used when a date is given
+    - Require Getopt::EX 2.3.1 for __PERL5__ in ~/.weekrc
+
 1.08 2026-12-25T06:05:06Z
 
     - Add -Mxmas module with Christmas colors: --xmas, --xmas-rev,
