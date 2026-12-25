@@ -7,7 +7,7 @@ use warnings;
 use utf8;
 use Encode;
 use Time::localtime;
-use List::Util qw(min max);
+use List::Util qw(min max first);
 use Hash::Util qw(lock_keys);
 use Pod::Usage;
 use Data::Dumper;
@@ -59,6 +59,7 @@ use Getopt::EX::Hashed; {
     has year => ;
     has mday => ;
     has mon  => ;
+    has time => ; # Time::localtime object
 
     has cell_width   => default => undef;
     has frame        => default => "\N{NBSP}\N{NBSP}";
@@ -82,6 +83,7 @@ use Getopt::EX::Hashed; {
     has config      => '   =s%    ' , default => {};
     has weeknumber  => ' W :1     ' ;
     has easter_egg  => '   !      ' , default => 1;
+    has now         => '   =s     ' ; # for debug
 
     has '+center' => sub {
 	$_->after = $_->before = $_[1];
@@ -97,6 +99,10 @@ use Getopt::EX::Hashed; {
 
     has '+config' => sub {
 	App::week::CalYear::Configure $_[1] => $_[2];
+    };
+
+    has '+now' => sub {
+	$_->set_time(parse_time($_[1]));
     };
 
     has '+help' => sub {
@@ -150,7 +156,12 @@ sub run {
 
 sub initialize {
     my $app = shift;
-    my $t = localtime;
+    $app->set_time(time);
+}
+
+sub set_time {
+    my $app = shift;
+    my $t = $app->time = localtime(shift);
     $app->year = $t->year + 1900;
     $app->mon  = $t->mon + 1;
     $app->mday = $t->mday;
@@ -217,17 +228,21 @@ sub deal_option {
     return $app;
 }
 
-my %EASTER_EGG = (
-    '12/24' => [ xmas => '--xmas' ],
-    '12/25' => [ xmas => '--xmas' ],
+# Time in the format of crontab, module, and option.  The first one
+# which matches the current time is used.
+my @EASTER_EGG = (
+    # min hour mday mon wday
+    [ '* * 24,25 12 *', xmas => '--xmas' ],
     );
 
-# Colors of a special day, over any other color specified.
+# Colors of a special time, over any other color specified.  Not used
+# when a date is given.
 sub hatch {
     my $app = shift;
-    $app->mday or return;
-    my $date = sprintf '%d/%d', $app->mon, $app->mday;
-    my($module, $option) = ($EASTER_EGG{$date} // return)->@*;
+    return if $app->ARGV->@*;
+    my $egg = first { cron_match($_->[0], $app->time) } @EASTER_EGG
+	or return;
+    my(undef, $module, $option) = @$egg;
     my @option = Getopt::EX::Module
 	->new(MODULE => "App::week::$module")
 	->getopt($option);

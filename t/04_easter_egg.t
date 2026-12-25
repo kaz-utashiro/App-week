@@ -26,22 +26,31 @@ SKIP: {
 
     my @off = qw(--no-easter-egg);
 
-    for my $date (qw(2026/12/24 2026/12/25)) {
-	my $xmas = week(@off, '--xmas', $date);
-	isnt $xmas, week(@off, $date), "$date: --xmas has its own colors";
-	is week($date), $xmas, "$date: by default";
-	is week('--green', $date), $xmas, "$date: over a theme";
-	is week('--cm', 'DAYS=000/555,DOW_CW=R', '-W', $date),
-	   week(@off, '--xmas', '-W', $date), "$date: over --cm";
-	is week(@off, '--green', $date), week('--green', @off, $date),
-	   "$date: disabled";
+    for my $time ('2026/12/24 00:00', '2026/12/25 23:59') {
+	my @now = ('--now', $time);
+	my $xmas = week(@now, @off, '--xmas');
+	isnt $xmas, week(@now, @off), "$time: --xmas has its own colors";
+	is week(@now), $xmas, "$time: by default";
+	is week(@now, '--green'), $xmas, "$time: over a theme";
+	is week(@now, '--cm', 'DAYS=000/555,DOW_CW=R', '-W'),
+	   week(@now, @off, '--xmas', '-W'), "$time: over --cm";
+	is week(@now, @off, '--green'), week(@now, '--green', @off),
+	   "$time: disabled";
+	for my $date (qw(2026/12/25 12/24 2026)) {
+	    is week(@now, $date), week(@now, @off, $date),
+	       "$time: not when $date is given";
+	}
     }
 
-    for my $date (qw(2026/12/23 2026/12/26 2026/11/25 2026/1/24)) {
-	is week($date), week(@off, $date), "$date: not on other days";
+    for my $time ('2026/12/23 23:59', '2026/12/26 00:00', '2026/11/25') {
+	my @now = ('--now', $time);
+	is week(@now), week(@now, @off), "$time: not on other days";
     }
 
-    is week('--colordump', '2026/12/25'), week('--colordump', @off),
+    is week(@off, '--now', '2026/7/1'), week(@off, '2026/7/1'),
+	"--now is as the date";
+
+    is week('--now', '2026/12/25', '--colordump'), week('--colordump', @off),
 	"--colordump";
 
     for my $opt (qw(--xmas --xmas-rev --xmas-gold)) {
