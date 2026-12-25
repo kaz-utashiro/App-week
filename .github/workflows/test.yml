@@ -10,14 +10,32 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        perl: [ '5.40', '5.34', '5.28', '5.24' ]
+        perl:
+          [
+            "5.44",
+            "5.42",
+            "5.40",
+            "5.38",
+            "5.36",
+            "5.34",
+            "5.32",
+            "5.30",
+            "5.28",
+            "5.26",
+            "5.24",
+          ]
     name: Perl ${{ matrix.perl }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup perl
         uses: shogo82148/actions-setup-perl@v1
         with:
           perl-version: ${{ matrix.perl }}
+      - name: Install cal
+        # most of the tests are skipped without it
+        run: sudo apt-get update && sudo apt-get install -y ncal
       - run: perl -V
-      - run: cpanm --installdeps --notest --quiet .
-      - run: prove -lvr t
+      - name: Install dependencies
+        run: cpanm -nq --metacpan --installdeps .
+      - name: Run test
+        run: prove -lvr t
