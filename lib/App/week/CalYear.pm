@@ -69,9 +69,9 @@ sub CalYear {
     while (my($i, $start) = each @monthline) {
 	for my $n (0..7) {
 	    my @m = $fielder->($cal[$start + $n]);
-	    push @{$month[$i * 3 + 1]}, $m[0];
-	    push @{$month[$i * 3 + 2]}, $m[1];
-	    push @{$month[$i * 3 + 3]}, $m[2];
+	    push $month[$i * 3 + 1]->@*, $m[0];
+	    push $month[$i * 3 + 2]->@*, $m[1];
+	    push $month[$i * 3 + 3]->@*, $m[2];
 	}
     }
 
@@ -129,7 +129,7 @@ sub insert_week_number {
     for my $month (@_) {
 	$month->[0] .= '   ';
 	$month->[1] .= ' CW';
-	for (@{$month}[2..7]) {
+	for ($month->@[2..7]) {
 	    my $cw = /\S/ ? sprintf(' %02d', $n) : '   ';
 	    $n++ if /\S$/;
 	    $_ .= $cw;
@@ -142,8 +142,8 @@ use Unicode::EastAsianWidth;
 sub tidy_up {
     for my $month (@_) {
 	# insert frame
-	$_ = " $_ " for @{$month}[0..1];
-	for (@{$month}[2..$#{$month}]) {
+	$_ = " $_ " for $month->@[0..1];
+	for ($month->@[2..$month->$#*]) {
 	    my $c = ' ';
 	    if (my $stripe = $config{stripe}) {
 		$c = $stripe =~ /\D/ ? $stripe : '│';

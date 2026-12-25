@@ -112,7 +112,7 @@ sub decode_argv {
 
 sub apply {
     my($sub, $hash, @keys) = @_;
-    @{$hash}{@keys} = $sub->(@{$hash}{@keys});
+    $hash->@{@keys} = $sub->($hash->@{@keys});
 }
 
 sub call {
@@ -120,7 +120,7 @@ sub call {
     my $hash = $opt{for} or die;
     my $with = $opt{with} // [];
     my @keys = ref $with eq 'ARRAY' ? @{$with} : $with;
-    @{$hash}{@keys} = $sub->(@{$hash}{@keys});
+    $hash->@{@keys} = $sub->($hash->@{@keys});
 }
 
 1;

@@ -116,7 +116,7 @@ use Getopt::EX::Hashed; {
 	} elsif (/^-/) {
 	    die "$_: Option error\n";
 	} else {
-	    push @{$obj->ARGV}, $_;
+	    push $obj->ARGV->@*, $_;
 	}
     };
 
@@ -166,7 +166,7 @@ sub read_option {
 
 sub argv {
     my $app = shift;
-    for (@{$app->ARGV}) {
+    for ($app->ARGV->@*) {
 	call \&guess_date,
 	    for  => $app,
 	    with => [ qw(year mon mday show_year) ];
@@ -182,7 +182,7 @@ sub deal_option {
     $app->COLORMAP = \%colormap;
     $app->CM = Getopt::EX::Colormap
 	->new(HASH => \%colormap)
-	->load_params(@{$app->colormap});
+	->load_params($app->colormap->@*);
 
     # --colordump
     if ($app->colordump) {
@@ -308,7 +308,7 @@ sub cell {
     while ($m > 12) { $y += 1; $m -= 12 }
     while ($m <= 0) { $y -= 1; $m += 12 }
 
-    my @cal = @{$calyear[$y][$m]};
+    my @cal = $calyear[$y][$m]->@*;
 
     # XXX this is not the best place to initialize...
     $obj->cell_width //= length $cal[2];
